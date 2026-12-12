@@ -1,0 +1,64 @@
+\section{Backend Implementation (FastAPI)}
+The backend server (\texttt{backend/main.py}) is built with FastAPI \cite{fastapi_docs} and manages database initialization via a lifespan context manager (\texttt{init\_db()}). Cross-Origin Resource Sharing (CORS) middleware is configured via the \texttt{CORS\_ORIGINS} environment variable (defaulting to the local Vite development server at \texttt{http://localhost:5173}), and database connectivity is configured via \texttt{DATABASE\_URL} loaded through \texttt{python-dotenv}.
+
+The REST API exposes four primary endpoints across two routers (\texttt{patientInfo} and \texttt{analysis}), summarized in Table \ref{tab:api_endpoints}.
+
+\begin{table}[hbt!]
+\centering
+\begin{tabular}{|M|P|L|}
+\hline
+\textbf{Endpoint} & \textbf{Method} & \textbf{Responsibility} \\
+\hline
+\texttt{/api/patient-info} & POST & Validates and stores patient demographics, comorbidities, and family history in the \texttt{patients} table. \\
+\hline
+\texttt{/api/analysis/upload-mri} & POST & Accepts multipart MRI slice uploads, saves the file, runs \texttt{MRIPreprocessor} and \texttt{DementiaResNet2D}, and persists class and confidence. \\
+\hline
+\texttt{/api/analysis/cognitive-results} & POST & Stores raw game metrics (\texttt{game\_name}, \texttt{score}, \texttt{completion\_time}, \texttt{error\_count}) in \texttt{cognitive\_results}. \\
+\hline
+\texttt{/api/analysis/full-risk/\{patient\_id\}} & POST & Aggregates clinical data, computed cognitive profile, and MRI features via \texttt{FusionEngine} to return final risk assessment. \\
+\hline
+\end{tabular}
+\caption{\label{tab:api_endpoints}FastAPI backend endpoints implemented in the prototype.}
+\end{table}
+
+\section{Frontend Implementation (React \& TypeScript)}
+The user interface (\texttt{frontend/src/}) is developed as a Single-Page Application using React 18, TypeScript, React Router DOM, Axios, and Tailwind CSS. It guides the user through a structured five-view clinical workflow:
+\begin{enumerate}
+    \item \textbf{Landing Page (\texttt{NewLanding.tsx}, route \texttt{/}):} Introduces the NeuroScan AI multimodal screening platform and directs users to begin an assessment.
+    \item \textbf{Patient Onboarding (\texttt{Onboarding.tsx}, route \texttt{/onboarding}):} Collects patient demographics, medical comorbidities, and lifestyle inputs and submits them to \texttt{/api/patient-info}.
+    \item \textbf{MRI Upload (\texttt{Upload.tsx}, route \texttt{/upload/:patientId}):} Allows uploading a brain MRI slice to \texttt{/api/analysis/upload-mri} and displays the initial scan classification output.
+    \item \textbf{Cognitive Games (\texttt{CognitiveGames.tsx}, route \texttt{/cognitive-games/:patientId}):} Orchestrates the three interactive browser games (\texttt{SequenceMimic.tsx}, \texttt{ConnectDots.tsx}, and \texttt{RapidFireColor.tsx}) and submits results to \texttt{/api/analysis/cognitive-results}.
+    \item \textbf{Assessment Dashboard (\texttt{Dashboard.tsx}, route \texttt{/dashboard/:patientId}):} Triggers \texttt{/api/analysis/full-risk/:patientId} and presents the fused impairment category, confidence score, cognitive breakdown, and primary driver explanation.
+\end{enumerate}
+
+\section{Dataset and Training Pipeline}
+\subsection{Combined MRI Dataset}
+The repository includes a labeled 2D brain MRI dataset located at \texttt{backend/Datasets/Combined Dataset}, organized into \texttt{train} and \texttt{test} directories across the four target impairment classes. Table \ref{tab:dataset_dist} details the exact image distribution.
+
+\begin{table}[hbt!]
+\centering
+\begin{tabular}{|M|P|P|P|}
+\hline
+\textbf{Impairment Class} & \textbf{Label ID} & \textbf{Train Images} & \textbf{Test Images} \\
+\hline
+No Impairment & 0 & 2,560 & 640 \\
+\hline
+Very Mild Impairment & 1 & 2,560 & 448 \\
+\hline
+Mild Impairment & 2 & 2,560 & 179 \\
+\hline
+Moderate Impairment & 3 & 2,560 & 12 \\
+\hline
+\textbf{Total} & \textbf{--} & \textbf{10,240} & \textbf{1,279} \\
+\hline
+\end{tabular}
+\caption{\label{tab:dataset_dist}Class distribution in \texttt{backend/Datasets/Combined Dataset}.}
+\end{table}
+
+\subsection{Training Configuration}
+The training script (\texttt{backend/ml/train.py}) loads image-label pairs using MONAI \texttt{CacheDataset} and \texttt{DataLoader} \cite{monai_docs} with an 80/20 train/validation split. Model optimization uses:
+\begin{itemize}
+    \item \textbf{Loss Function:} Cross-Entropy Loss (\texttt{nn.CrossEntropyLoss}).
+    \item \textbf{Optimizer:} Adam with learning rate $1 \times 10^{-4}$ and batch size $4$.
+    \item \textbf{Early Stopping:} Maximum $50$ epochs with patience $7$, saving the best model state dictionary to \texttt{backend/ml/dementia\_resnet2d.pth} whenever validation accuracy improves.
+\end{itemize}

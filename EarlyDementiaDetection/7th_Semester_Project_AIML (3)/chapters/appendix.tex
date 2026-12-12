@@ -1,0 +1,21 @@
+\begin{appendices}
+
+\chapter{Repository Structure and Module Overview}
+The source code for the Early Dementia Detection system is hosted at \url{https://github.com/Aman-nit/EarlyDementiaDetection} and organized into backend and frontend modules as summarized below:
+
+\begin{itemize}
+    \item \texttt{backend/main.py} -- FastAPI application entry point, lifespan DB initialization, and CORS configuration.
+    \item \texttt{backend/database.py} -- SQLAlchemy engine and session management loaded via \texttt{.env}.
+    \item \texttt{backend/models/database.py} -- ORM models for \texttt{Patient}, \texttt{MRIAnalysis}, and \texttt{CognitiveResults}.
+    \item \texttt{backend/routes/patientInfo.py} -- Patient onboarding API endpoint (\texttt{/api/patient-info}).
+    \item \texttt{backend/routes/analysis.py} -- MRI upload, cognitive result submission, and multimodal fusion endpoints.
+    \item \texttt{backend/ml/preprocess.py} -- \texttt{MRIPreprocessor} with OpenCV/SimpleITK loading, threshold masking, and MONAI transforms.
+    \item \texttt{backend/ml/model.py} -- \texttt{DementiaResNet2D} 4-class MRI classification architecture.
+    \item \texttt{backend/ml/train.py} -- PyTorch and MONAI training loop with early stopping.
+    \item \texttt{backend/services/cognitive\_scoring.py} -- Normalization service for cognitive game metrics.
+    \item \texttt{backend/services/fusion\_engine.py} -- Attention-based multimodal \texttt{FusionNetwork} and risk explanation generator.
+    \item \texttt{frontend/src/pages/} -- React pages (\texttt{NewLanding.tsx}, \texttt{Onboarding.tsx}, \texttt{Upload.tsx}, \texttt{CognitiveGames.tsx}, \texttt{Dashboard.tsx}).
+    \item \texttt{frontend/src/components/games/} -- Interactive tasks (\texttt{SequenceMimic.tsx}, \texttt{ConnectDots.tsx}, \texttt{RapidFireColor.tsx}).
+\end{itemize}
+
+\end{appendices}

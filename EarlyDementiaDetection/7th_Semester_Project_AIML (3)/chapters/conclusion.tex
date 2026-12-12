@@ -1,0 +1,20 @@
+\section{Summative Remarks}
+This Major Project-I report presented the design and prototype implementation of \textbf{Early Dementia Detection}, an AI-based multimodal assessment platform developed by Group C1. By uniting 2D brain MRI classification (\texttt{DementiaResNet2D}), interactive cognitive game evaluation (\textit{Sequence Mimic}, \textit{Connect-the-Dots}, and \textit{Rapid-Fire Color}), and structured clinical profiling within an attention-based PyTorch fusion engine, the system establishes a complete full-stack software foundation for multi-source dementia risk screening.
+
+\section{Limitations}
+As a 7th-semester prototype, the current system has several limitations that must be addressed before empirical benchmarking or clinical deployment:
+\begin{itemize}
+    \item \textbf{Lack of Verified Accuracy and Clinical Validation:} Neither the standalone 2D ResNet classifier nor the attention-based fusion network has undergone clinical validation or reported verified benchmark accuracy on an independent clinical cohort.
+    \item \textbf{Checkpoint Integration and Prototype Fallbacks:} The inference routes currently operate with prototype/fallback initialization rather than trained, serialized checkpoints for both MRI feature extraction and multimodal fusion weights.
+    \item \textbf{2D Slice vs. 3D Volumetric Context:} The current MRI pipeline operates on single 2D slices ($128 \times 128$), which cannot capture full 3D volumetric neuroanatomy (such as complete hippocampal volume across slices).
+    \item \textbf{Test Class Imbalance and Heuristic Baselines:} The test split of the combined dataset contains only $12$ samples for \textit{Moderate Impairment}, and cognitive scoring relies on fixed heuristic reference thresholds rather than normative demographic tables.
+\end{itemize}
+
+\section{Future Scope}
+Future work for Major Project-II and subsequent research will focus on the following directions:
+\begin{enumerate}
+    \item \textbf{Model Training and Quantitative Evaluation:} Train \texttt{DementiaResNet2D} to convergence on the MRI dataset, load saved weights into the FastAPI inference pipeline, and evaluate performance using precision, recall, F1-score, confusion matrices, and ROC-AUC metrics.
+    \item \textbf{End-to-End Multimodal Training:} Train \texttt{FusionNetwork} on paired multimodal datasets (such as OASIS or ADNI cohorts containing MRI, cognitive scores, and clinical metadata) and replace simulated feature fallbacks with true stored MRI tensor extraction.
+    \item \textbf{3D Volumetric MRI Support:} Extend the MONAI preprocessing and residual network architecture to 3D convolutional models for NIfTI/DICOM brain volumes.
+    \item \textbf{Research Publication:} As noted in the current project status (no publication yet), future work includes documenting validated experimental findings for preparation of an academic research paper.
+\end{enumerate}

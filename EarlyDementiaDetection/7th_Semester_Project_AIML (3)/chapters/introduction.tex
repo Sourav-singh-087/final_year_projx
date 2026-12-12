@@ -1,0 +1,28 @@
+\section{Background}
+Dementia is a progressive neurological syndrome characterized by cognitive decline affecting memory, reasoning, orientation, language, and the ability to perform daily activities. Early detection is clinically important because timely intervention enables patients and caregivers to access medical support, adopt targeted lifestyle modifications, and plan long-term care before severe neurodegeneration occurs.
+
+Conventional dementia screening relies primarily on manual clinical evaluations, structured neuropsychological interviews, and specialist review of neuroimaging scans. While effective in advanced clinical settings, traditional assessment workflows can be time-consuming, subjective, and dependent on specialized expertise. Recent advances in Artificial Intelligence (AI) and Deep Learning have demonstrated strong potential in medical image analysis and pattern recognition \cite{litjens2017survey}, enabling automated support tools that assist clinicians in identifying subtle indicators of cognitive decline.
+
+\section{Problem Statement}
+Many existing computer-aided dementia detection approaches depend on a single modality---either analyzing structural brain Magnetic Resonance Imaging (MRI) scans in isolation or relying solely on cognitive test scores. However, neurodegeneration is multifactorial: structural brain changes observable on MRI \cite{jack2010hypothetical}, functional cognitive deficits in working memory or executive control \cite{petersen2018practice}, and patient-specific clinical risk factors (such as age, diabetes, hypertension, heart disease, sleep quality, and family history) all contribute critical diagnostic context. Relying on any single source of information provides an incomplete assessment. Furthermore, there is a need for an accessible, user-friendly web-based system that brings multimodal data collection and AI-assisted risk estimation together in a unified workflow.
+
+\section{Project Aim and Scope}
+The aim of this project is to design and implement a prototype AI-based multimodal system---\textbf{Early Dementia Detection}---that supports early dementia risk assessment by combining three sources of patient information:
+\begin{enumerate}
+    \item \textbf{Brain MRI Image Analysis:} Classifying 2D brain MRI slices into four impairment levels (\textit{No Impairment}, \textit{Very Mild Impairment}, \textit{Mild Impairment}, and \textit{Moderate Impairment}) using a 2D Residual Network (ResNet) \cite{he2016deep}.
+    \item \textbf{Interactive Cognitive Assessment:} Evaluating working memory, cognitive flexibility, and inhibitory control through three web-based cognitive games.
+    \item \textbf{Clinical and Lifestyle Profiling:} Capturing demographic, comorbid, and lifestyle risk factors and integrating all three modalities via an attention-based neural fusion module to produce an overall impairment category and confidence score.
+\end{enumerate}
+
+As a 7th-semester Major Project-I prototype, the current scope focuses on end-to-end system architecture, preprocessing and neural network implementation, full-stack web integration, and dataset preparation. Verified test accuracy and clinical validation remain outside the present prototype stage.
+
+\section{Structure of the Thesis}
+The remainder of this report is organized as follows:
+\begin{itemize}
+    \item \textbf{Chapter \ref{chap:lit} (Literature Survey):} Reviews key foundational studies in deep residual learning, Alzheimer's biomarkers, mild cognitive impairment, and medical image analysis, and summarizes existing research gaps.
+    \item \textbf{Chapter \ref{cha:problem} (Objective):} Outlines the seven core research and engineering objectives of the project.
+    \item \textbf{Chapter \ref{cha:design} (Methodology):} Details the multimodal pipeline, 2D ResNet architecture, MRI preprocessing, cognitive scoring formulas, attention-based fusion network, and relational database schema.
+    \item \textbf{Chapter \ref{cha:implementation} (Implementation):} Describes the FastAPI backend, React/TypeScript frontend, API endpoints, dataset composition, and training configuration.
+    \item \textbf{Chapter 6 (Results):} Presents the functional prototype outcomes and discusses the current validation status.
+    \item \textbf{Chapter 7 (Conclusion):} Summarizes key takeaways, prototype limitations, and future work toward quantitative benchmarking and clinical validation.
+\end{itemize}

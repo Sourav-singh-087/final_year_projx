@@ -1,0 +1,103 @@
+\section{Overview}
+The proposed Early Dementia Detection system follows a modular, multimodal pipeline composed of four sequential stages:
+\begin{enumerate}
+    \item \textbf{Patient Registration:} Collection of patient demographics, clinical comorbidities, and lifestyle metrics via an onboarding form.
+    \item \textbf{Multimodal Data Acquisition:} Parallel or sequential collection of (a) a brain MRI slice, (b) interactive cognitive game performance across three tasks, and (c) structured clinical profile vectors.
+    \item \textbf{Attention-Based Fusion:} A PyTorch fusion network (\texttt{FusionNetwork}) that uses the patient's combined clinical and cognitive profile to generate element-wise attention weights over the 128-dimensional MRI feature vector.
+    \item \textbf{Final Risk Assessment:} Classification into one of four impairment levels along with a softmax confidence score and an explanatory primary driver summary.
+\end{enumerate}
+
+\section{System Architecture and Technology Stack}
+The system is structured as a decoupled client-server web application. Table \ref{tab:tech_stack} lists the core technologies used across each layer of the architecture.
+
+\begin{table}[hbt!]
+\centering
+\begin{tabular}{|M|L|}
+\hline
+\textbf{System Layer} & \textbf{Technologies and Libraries Used} \\
+\hline
+Frontend & React 18, TypeScript, Vite, Tailwind CSS, React Router DOM, Axios, Lucide React \\
+\hline
+Backend API & Python, FastAPI \cite{fastapi_docs}, Uvicorn, Pydantic, python-dotenv \\
+\hline
+Deep Learning & PyTorch \cite{pytorch_docs} (\texttt{DementiaResNet2D}, \texttt{FusionNetwork}), scikit-learn \\
+\hline
+Image Processing & MONAI \cite{monai_docs}, OpenCV, SimpleITK, NiBabel, NumPy \\
+\hline
+Database & SQLAlchemy ORM (Relational schema supporting SQLite / PostgreSQL) \\
+\hline
+\end{tabular}
+\caption{\label{tab:tech_stack}Technology stack of the Early Dementia Detection platform.}
+\end{table}
+
+\section{MRI Preprocessing and 2D ResNet Architecture}
+\subsection{Preprocessing Pipeline}
+The \texttt{MRIPreprocessor} module (\texttt{backend/ml/preprocess.py}) prepares brain MRI inputs for 2D inference and training:
+\begin{itemize}
+    \item \textbf{Image Loading and Bias Handling:} Standard 2D slices (\texttt{.jpg}, \texttt{.jpeg}, \texttt{.png}) are loaded in grayscale via OpenCV. For 3D volumetric inputs, SimpleITK with N4 bias field correction is supported.
+    \item \textbf{Threshold Skull Stripping:} Non-brain background regions are suppressed using an intensity threshold mask ($I > 0.5 \cdot \mu_I$).
+    \item \textbf{Resizing and Normalization:} Images are converted to tensors of shape $(B, 1, 128, 128)$, resized to $128 \times 128$ via bilinear interpolation, and standardized using Z-score intensity normalization:
+    \[
+        I_{\text{norm}} = \frac{I - \mu}{\sigma + 10^{-8}}
+    \]
+    During training, a MONAI \texttt{Compose} pipeline (\texttt{LoadImaged}, \texttt{EnsureChannelFirstd}, \texttt{Resized}, \texttt{NormalizeIntensityd}, \texttt{ToTensord}) is used \cite{monai_docs}.
+\end{itemize}
+
+\subsection{DementiaResNet2D Model}
+The MRI classifier (\texttt{DementiaResNet2D} in \texttt{backend/ml/model.py}) is a custom 2D Residual Network \cite{he2016deep} tailored for $128 \times 128$ single-channel MRI slices:
+\begin{itemize}
+    \item \textbf{Stem:} $7 \times 7$ convolution ($1 \to 16$ channels, stride $2$, padding $3$), Batch Normalization, ReLU, and $3 \times 3$ Max Pooling (stride $2$).
+    \item \textbf{Residual Backbone:} Six \texttt{ResidualBlock2D} blocks arranged across progressive channel widths ($16 \to 32 \to 32 \to 64 \to 64 \to 128 \to 128$), with $1 \times 1$ projection shortcuts whenever spatial stride or channel count changes.
+    \item \textbf{Bottleneck and Classifier:} Adaptive average pooling (\texttt{AdaptiveAvgPool2d(1)}) and flattening yield a 128-dimensional structural MRI feature embedding, followed by a linear classification head (\texttt{nn.Linear(128, 4)}) predicting the four impairment classes.
+\end{itemize}
+
+\section{Interactive Cognitive Assessment}
+To complement neuroimaging, the frontend provides three interactive cognitive games whose raw metrics are processed by \texttt{CognitiveScoringService} (\texttt{backend/services/cognitive\_scoring.py}). Each domain score is normalized onto $[0.0, 1.0]$, where $0.0$ denotes no impairment and $1.0$ denotes severe impairment, using linear clamping against baseline ranges summarized in Table \ref{tab:cognitive_games}.
+
+\begin{table}[hbt!]
+\centering
+\begin{tabular}{|M|P|L|}
+\hline
+\textbf{Cognitive Game} & \textbf{Cognitive Domain} & \textbf{Normalized Scoring Formula} \\
+\hline
+Sequence Mimic & Working Memory & $0.7 \times S_{\text{span}} + 0.3 \times S_{\text{acc}}$ (Span baseline: $8 \to 3$; Accuracy: $1.0 \to 0.6$) \\
+\hline
+Connect-the-Dots & Cognitive Flexibility & $0.6 \times S_{\text{time}} + 0.4 \times S_{\text{err}}$ (Time: $60\text{s} \to 300\text{s}$; Errors: $0 \to 15$) \\
+\hline
+Rapid-Fire Color & Inhibitory Control & $0.8 \times S_{\text{int}} + 0.2 \times S_{\text{err}}$ (Interference: $10 \to 100$; Error rate: $0.0 \to 0.3$) \\
+\hline
+\end{tabular}
+\caption{\label{tab:cognitive_games}Cognitive assessment tasks and normalization weights.}
+\end{table}
+
+The aggregate cognitive impairment index is computed as the arithmetic mean of the three domain scores:
+\[
+    \text{OCI} = \frac{S_{\text{WM}} + S_{\text{CF}} + S_{\text{IC}}}{3}
+\]
+
+\section{Clinical Profiling and Attention-Based Fusion}
+Patient clinical data and cognitive outputs are fused with MRI embeddings in \texttt{FusionEngine} (\texttt{backend/services/fusion\_engine.py}):
+\begin{itemize}
+    \item \textbf{Clinical Vector ($\mathbf{x}_{\text{clin}} \in \mathbb{R}^6$):} Comprises normalized age ($\text{age}/100$), binary indicators for hypertension, heart disease, diabetes, and APOE/family history, and normalized sleep quality ($\text{sleep\_quality}/10$).
+    \item \textbf{Cognitive Vector ($\mathbf{x}_{\text{cog}} \in \mathbb{R}^4$):} Comprises working memory, cognitive flexibility, inhibitory control, and overall cognitive index scores.
+    \item \textbf{Attention-Based Fusion Network (\texttt{FusionNetwork}):} The concatenated 10-dimensional profile $[\mathbf{x}_{\text{clin}}; \mathbf{x}_{\text{cog}}]$ passes through an attention generator MLP ($10 \to 64 \text{ (ReLU)} \to 128 \text{ (Sigmoid)}$) to produce attention weights $\mathbf{a} \in (0, 1)^{128}$. These weights modulate the 128-dimensional MRI bottleneck vector $\mathbf{f}_{\text{MRI}}$ via element-wise multiplication ($\mathbf{f}_{\text{weighted}} = \mathbf{f}_{\text{MRI}} \odot \mathbf{a}$), which is then passed to a classifier MLP ($128 \to 32 \text{ (ReLU)} \to 4$) to compute class probabilities via softmax, confidence score ($0$--$100\%$), and a primary driver explanation string.
+\end{itemize}
+
+\section{Database Schema}
+Persistent storage is managed via SQLAlchemy ORM (\texttt{backend/models/database.py}) across three linked tables, summarized in Table \ref{tab:db_schema}.
+
+\begin{table}[hbt!]
+\centering
+\begin{tabular}{|M|L|}
+\hline
+\textbf{Table Name} & \textbf{Key Stored Fields and Relationships} \\
+\hline
+\texttt{patients} & \texttt{id}, \texttt{full\_name}, \texttt{age}, \texttt{gender}, \texttt{education\_level}, comorbidities (\texttt{hypertension}, \texttt{heart\_disease}, \texttt{diabetes}, \texttt{family\_history\_apoe}), lifestyle (\texttt{sleep\_quality}, \texttt{physical\_activity}, \texttt{dietary\_habits}, \texttt{substance\_use}), \texttt{created\_at}. \\
+\hline
+\texttt{mri\_analyses} & \texttt{id}, \texttt{patient\_id} (FK), \texttt{image\_path}, \texttt{predicted\_class} (0--3), \texttt{confidence}, \texttt{analysis\_date}. \\
+\hline
+\texttt{cognitive\_results} & \texttt{id}, \texttt{patient\_id} (FK), \texttt{game\_name}, \texttt{score}, \texttt{completion\_time}, \texttt{error\_count}, \texttt{timestamp}. \\
+\hline
+\end{tabular}
+\caption{\label{tab:db_schema}SQLAlchemy relational database schema.}
+\end{table}

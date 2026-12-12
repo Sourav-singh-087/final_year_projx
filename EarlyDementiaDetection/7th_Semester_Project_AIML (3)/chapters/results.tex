@@ -1,0 +1,13 @@
+\section{Prototype Functional Outcomes}
+The implemented prototype demonstrates an integrated, end-to-end multimodal dementia screening workflow across four functional modules:
+\begin{enumerate}
+    \item \textbf{MRI Classification:} The backend accepts uploaded 2D brain MRI images, applies threshold masking, resizing to $128 \times 128$, and Z-score normalization, and classifies the slice using \texttt{DementiaResNet2D} into one of four impairment categories (\textit{No Impairment}, \textit{Very Mild Impairment}, \textit{Mild Impairment}, or \textit{Moderate Impairment}) alongside a softmax confidence score.
+    \item \textbf{Cognitive Assessment:} Three interactive frontend tasks evaluate complementary cognitive domains---\textit{Sequence Mimic} (working memory), \textit{Connect-the-Dots} (cognitive flexibility), and \textit{Rapid-Fire Color} (inhibitory control)---and map raw completion times, spans, and error counts onto normalized impairment indices in $[0.0, 1.0]$.
+    \item \textbf{Clinical Assessment:} Patient demographic attributes (age, gender, education level), medical comorbidities (hypertension, heart disease, diabetes, family history/APOE), and lifestyle parameters (sleep quality) are stored in the relational database and encoded into a 6-dimensional clinical risk vector.
+    \item \textbf{Final Multimodal Assessment:} The \texttt{FusionEngine} combines clinical and cognitive vectors via its attention layer to modulate MRI features, producing an overall impairment category, confidence score, and human-readable primary driver explanation displayed on the assessment dashboard.
+\end{enumerate}
+
+\section{Discussion and Validation Status}
+\textbf{Important Prototype Notice:} In accordance with the project evaluation status, the current system produces \textit{prototype output only---no verified classification accuracy is reported, and the combined multimodal output is not clinically validated}.
+
+Specifically, while the training pipeline (\texttt{backend/ml/train.py}) and dataset (\texttt{10,240} training and \texttt{1,279} test MRI images) are in place, the runtime inference route (\texttt{backend/routes/analysis.py}) currently instantiates \texttt{DementiaResNet2D} and \texttt{FusionNetwork} without loading calibrated production checkpoints, and uses a simulated bottleneck tensor fallback during full-risk fusion when extracting features from prior records. Additionally, the cognitive normalization baselines in \texttt{CognitiveScoringService} represent prototype reference ranges rather than age- and education-stratified clinical norms. Consequently, the present implementation serves as a functional architectural proof-of-concept rather than a diagnostic medical device.

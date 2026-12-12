@@ -1,0 +1,40 @@
+\section{Review of Foundational Studies}
+Early dementia assessment sits at the intersection of clinical neurology, neuropsychology, and deep learning-based medical image analysis. Table \ref{tab:lit_survey} summarizes the core foundational studies guiding this project.
+
+\begin{table}[hbt!]
+\centering
+\begin{tabular}{|M|L|}
+\hline
+\textbf{Researcher / Study} & \textbf{Main Idea and Relevance to Project} \\
+\hline
+He et al. (2016) \cite{he2016deep} & Introduced Deep Residual Networks (ResNet) using skip connections to ease optimization of deep convolutional networks; forms the architectural basis for our 2D MRI classifier. \\
+\hline
+Jack et al. (2010) \cite{jack2010hypothetical} & Proposed a dynamic biomarker model of Alzheimer's disease progression, highlighting how structural MRI changes and cognitive symptoms evolve across disease stages. \\
+\hline
+Petersen et al. (2018) \cite{petersen2018practice} & Summarized clinical practice guidelines for Mild Cognitive Impairment (MCI), emphasizing its importance as an intermediate stage for early detection and monitoring. \\
+\hline
+Litjens et al. (2017) \cite{litjens2017survey} & Surveyed deep learning applications across medical imaging tasks (classification, segmentation, detection), demonstrating the effectiveness of CNNs on radiological data. \\
+\hline
+\end{tabular}
+\caption{\label{tab:lit_survey}Summary of key literature informing the Early Dementia Detection system.}
+\end{table}
+
+\section{Key Findings from Literature}
+From the reviewed studies, four key principles motivate our system design:
+\begin{itemize}
+    \item Deep convolutional and residual architectures \cite{he2016deep,litjens2017survey} can automatically learn discriminative spatial patterns from medical images without manual feature engineering.
+    \item Structural brain MRI scans help characterize neuroanatomical changes associated with cognitive decline and dementia progression \cite{jack2010hypothetical}.
+    \item Standardized cognitive assessments provide measurable functional markers of memory, flexibility, and executive impairment, particularly during early or mild impairment stages \cite{petersen2018practice}.
+    \item Combining heterogeneous patient data—imaging, cognitive performance, and clinical history—provides a broader and more informative assessment than any individual signal alone.
+\end{itemize}
+
+\section{Highlights of Research Gap}
+Despite substantial progress in automated dementia screening, existing solutions exhibit notable limitations:
+\begin{enumerate}
+    \item \textbf{Unimodal MRI Focus:} Many deep learning pipelines classify brain MRI images in isolation while ignoring functional cognitive performance and patient history.
+    \item \textbf{Isolated Cognitive Testing:} Behavioral or game-based screening tools often overlook structural neuroimaging markers.
+    \item \textbf{Underutilization of Clinical Factors:} Comorbidities and lifestyle indicators—such as age, diabetes, hypertension, heart disease, sleep quality, and family history—play a significant role in dementia risk but are frequently omitted from imaging classifiers.
+    \item \textbf{Lack of Unified, Accessible Workflows:} Clinical prototypes often lack an integrated, user-friendly web interface connecting patient registration, MRI upload, interactive testing, and multimodal risk reporting.
+\end{enumerate}
+
+To address these gaps, our approach integrates (1) MRI brain image analysis, (2) interactive cognitive assessment games, and (3) clinical patient information into a unified attention-based fusion pipeline.

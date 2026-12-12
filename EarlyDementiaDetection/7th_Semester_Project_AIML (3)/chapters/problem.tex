@@ -1,0 +1,17 @@
+\section{Research Objectives}
+The primary objective of this project is to design and build an AI-assisted multimodal screening prototype for early dementia risk assessment. Specifically, the project addresses the following seven objectives:
+\begin{enumerate}
+    \item \textbf{AI-Based Early Assessment System:} To develop an end-to-end AI-based software platform that supports early dementia risk assessment through an accessible web interface.
+    \item \textbf{2D ResNet MRI Analysis:} To preprocess and analyze brain MRI image slices using a custom 2D Residual Network (\texttt{DementiaResNet2D}) implemented in PyTorch \cite{he2016deep,pytorch_docs}.
+    \item \textbf{Four-Class Impairment Classification:} To categorize brain MRI inputs into four progressive impairment stages:
+    \begin{itemize}
+        \item Class 0: No Impairment
+        \item Class 1: Very Mild Impairment
+        \item Class 2: Mild Impairment
+        \item Class 3: Moderate Impairment
+    \end{itemize}
+    \item \textbf{Interactive Cognitive Evaluation:} To evaluate core cognitive domains---working memory, cognitive flexibility, and inhibitory control---using interactive browser-based assessment games.
+    \item \textbf{Clinical and Lifestyle Data Collection:} To capture structured patient demographics, medical history (hypertension, heart disease, diabetes, family history), and lifestyle factors in a relational database.
+    \item \textbf{Attention-Based Multimodal Fusion:} To combine structural MRI features, normalized cognitive scores, and clinical risk factors using an attention-based PyTorch fusion network.
+    \item \textbf{Interpretable Risk Reporting:} To generate an overall predicted impairment category alongside a confidence score and a human-readable primary driver summary on a clinical dashboard.
+\end{enumerate}
